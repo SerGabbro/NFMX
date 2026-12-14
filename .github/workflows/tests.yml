@@ -1,0 +1,22 @@
+name: tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: sudo apt-get update && sudo apt-get install -y nftables iproute2 iptables util-linux
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: pipx run ruff check --select F,E9 --target-version py311 nfmx tests
+      - run: node tests/page.mjs
+      - run: bash -n install.sh tests/net.sh tests/crash.sh
+      - run: unshare -rnmpf --mount-proc bash tests/net.sh bash tests/crash.sh
+      - run: |
+          NFMX_FRESH_SECONDS=240 NFMX_IDLE_SECONDS=90 unshare -rnmpf --mount-proc bash tests/net.sh python3 -I tests/e2e.py | tee result.txt
+          grep -qx 'failed: 0' result.txt

@@ -1,0 +1,70 @@
+{
+  "format": "nfmx",
+  "version": 1,
+  "interfaces": {
+    "uplink": [
+      "e*",
+      "w*"
+    ],
+    "containers": [
+      "br-*",
+      "docker0",
+      "podman*",
+      "cni*"
+    ]
+  },
+  "admin_ports": [
+    "22"
+  ],
+  "zones": {
+    "admin": [
+      "192.168.0.0/16"
+    ],
+    "lan": [
+      "192.168.0.0/16",
+      "fe80::/10",
+      "fd00::/8"
+    ],
+    "private": [
+      "10.0.0.0/8",
+      "172.16.0.0/12",
+      "192.168.0.0/16"
+    ]
+  },
+  "rules": [
+    {
+      "id": "published",
+      "name": "Published container ports",
+      "chain": "forward",
+      "iif": "uplink",
+      "oif": "containers",
+      "published": true,
+      "src": [
+        "lan"
+      ],
+      "proto": "tcp+udp",
+      "action": "accept"
+    },
+    {
+      "id": "tocont",
+      "name": "Nothing else to containers",
+      "chain": "forward",
+      "iif": "uplink",
+      "oif": "containers",
+      "action": "drop",
+      "log": true
+    },
+    {
+      "id": "fromcont",
+      "name": "Containers: no private networks",
+      "chain": "forward",
+      "iif": "containers",
+      "oif": "uplink",
+      "dst": [
+        "private"
+      ],
+      "action": "drop",
+      "log": true
+    }
+  ]
+}

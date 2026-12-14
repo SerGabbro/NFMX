@@ -1,0 +1,121 @@
+{
+ "format": "nfmx",
+ "version": 1,
+ "interfaces": {
+  "uplink": [
+   "eth0"
+  ],
+  "containers": [
+   "br-*",
+   "docker0",
+   "podman*"
+  ]
+ },
+ "zones": {
+  "admin": [
+   "10.1.1.0/24"
+  ],
+  "lan": [
+   "10.1.1.0/24",
+   "fe80::/10",
+   "fd00::/8"
+  ],
+  "isolated": [
+   "172.30.9.0/24"
+  ],
+  "private": [
+   "10.0.0.0/8",
+   "172.16.0.0/12",
+   "192.168.0.0/16"
+  ]
+ },
+ "admin_ports": [
+  "22"
+ ],
+ "rules": [
+  {
+   "id": "dns",
+   "name": "DNS",
+   "chain": "input",
+   "iif": "uplink",
+   "src": [
+    "lan"
+   ],
+   "proto": "tcp+udp",
+   "dports": [
+    "53"
+   ],
+   "action": "accept"
+  },
+  {
+   "id": "web",
+   "name": "Web",
+   "chain": "input",
+   "iif": "uplink",
+   "src": [
+    "lan"
+   ],
+   "proto": "tcp",
+   "dports": [
+    "80",
+    "8123"
+   ],
+   "action": "accept"
+  },
+  {
+   "id": "noipv6",
+   "name": "Reject public IPv6",
+   "chain": "input",
+   "iif": "uplink",
+   "family": "ipv6",
+   "proto": "tcp",
+   "action": "reject",
+   "log": true
+  },
+  {
+   "id": "isopriv",
+   "name": "Isolated containers: no private networks",
+   "chain": "forward",
+   "src": [
+    "isolated"
+   ],
+   "dst": [
+    "private"
+   ],
+   "action": "drop",
+   "log": true
+  },
+  {
+   "id": "isoweb",
+   "name": "Isolated containers: HTTPS",
+   "chain": "forward",
+   "src": [
+    "isolated"
+   ],
+   "proto": "tcp",
+   "dports": [
+    "443"
+   ],
+   "action": "accept"
+  },
+  {
+   "id": "isoend",
+   "name": "Isolated containers: nothing else",
+   "chain": "forward",
+   "src": [
+    "isolated"
+   ],
+   "action": "drop",
+   "log": true
+  },
+  {
+   "id": "ctend",
+   "name": "Nothing else to containers",
+   "chain": "forward",
+   "iif": "uplink",
+   "oif": "containers",
+   "action": "drop",
+   "log": true
+  }
+ ]
+}

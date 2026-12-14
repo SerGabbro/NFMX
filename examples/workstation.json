@@ -1,0 +1,39 @@
+{
+  "format": "nfmx",
+  "version": 1,
+  "interfaces": {
+    "uplink": [
+      "e*",
+      "w*"
+    ]
+  },
+  "admin_ports": [
+    "22"
+  ],
+  "zones": {
+    "admin": [
+      "192.168.0.0/16"
+    ],
+    "lan": [
+      "192.168.0.0/16",
+      "fe80::/10",
+      "fd00::/8"
+    ]
+  },
+  "rules": [
+    {
+      "id": "mdns",
+      "name": "Device discovery",
+      "chain": "input",
+      "iif": "uplink",
+      "src": [
+        "lan"
+      ],
+      "proto": "udp",
+      "dports": [
+        "5353"
+      ],
+      "action": "accept"
+    }
+  ]
+}

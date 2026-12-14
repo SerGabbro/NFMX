@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <path id="x" d="M12 11h11l9 14 9-14h11L38 32l14 21H41l-9-14-9 14H12l14-21z"/>
+    <clipPath id="a"><path d="M0 0h64v22H0z"/></clipPath><clipPath id="b"><path d="M0 22h64v6H0z"/></clipPath>
+    <clipPath id="c"><path d="M0 28h64v7H0z"/></clipPath><clipPath id="d"><path d="M0 35h64v6H0z"/></clipPath><clipPath id="e"><path d="M0 41h64v23H0z"/></clipPath>
+  </defs>
+  <!-- two icons in one file: icon.svg is the dark tile, icon.svg#dark the light one for dark themes -->
+  <view id="dark" viewBox="64 0 64 64"/>
+  <rect x=".75" y=".75" width="62.5" height="62.5" rx="13.5" fill="#141415" stroke="#47474c" stroke-width="1.5"/>
+  <g fill="#35c4e0">
+    <g clip-path="url(#a)"><use href="#x" x="-3"/></g><g clip-path="url(#b)"><use href="#x" x="1"/></g><g clip-path="url(#c)"><use href="#x" x="-7"/></g><g clip-path="url(#d)"><use href="#x" x="1"/></g><g clip-path="url(#e)"><use href="#x" x="-3"/></g>
+  </g>
+  <g fill="#ff4058">
+    <g clip-path="url(#a)"><use href="#x" x="3"/></g><g clip-path="url(#b)"><use href="#x" x="7"/></g><g clip-path="url(#c)"><use href="#x" x="-1"/></g><g clip-path="url(#d)"><use href="#x" x="7"/></g><g clip-path="url(#e)"><use href="#x" x="3"/></g>
+  </g>
+  <g fill="#f4f4f5">
+    <g clip-path="url(#a)"><use href="#x" x="0"/></g><g clip-path="url(#b)"><use href="#x" x="4"/></g><g clip-path="url(#c)"><use href="#x" x="-4"/></g><g clip-path="url(#d)"><use href="#x" x="4"/></g><g clip-path="url(#e)"><use href="#x" x="0"/></g>
+  </g>
+  <!-- packets: some go through, some break apart on the way -->
+  <g><path fill="#4cc38a" d="M5 30h5v5H5z"/><path fill="#35c4e0" d="M54 23h4v4h-4z"/><path fill="#ff4058" d="M54 36h3v3h-3zM58 32h2v2h-2z"/></g>
+  <g transform="translate(64 0)">
+  <rect x=".75" y=".75" width="62.5" height="62.5" rx="13.5" fill="#f4f4f5" stroke="#c8c8cc" stroke-width="1.5"/>
+  <g fill="#14b4d6">
+    <g clip-path="url(#a)"><use href="#x" x="-3"/></g><g clip-path="url(#b)"><use href="#x" x="1"/></g><g clip-path="url(#c)"><use href="#x" x="-7"/></g><g clip-path="url(#d)"><use href="#x" x="1"/></g><g clip-path="url(#e)"><use href="#x" x="-3"/></g>
+  </g>
+  <g fill="#ff2f4b">
+    <g clip-path="url(#a)"><use href="#x" x="3"/></g><g clip-path="url(#b)"><use href="#x" x="7"/></g><g clip-path="url(#c)"><use href="#x" x="-1"/></g><g clip-path="url(#d)"><use href="#x" x="7"/></g><g clip-path="url(#e)"><use href="#x" x="3"/></g>
+  </g>
+  <g fill="#141415">
+    <g clip-path="url(#a)"><use href="#x" x="0"/></g><g clip-path="url(#b)"><use href="#x" x="4"/></g><g clip-path="url(#c)"><use href="#x" x="-4"/></g><g clip-path="url(#d)"><use href="#x" x="4"/></g><g clip-path="url(#e)"><use href="#x" x="0"/></g>
+  </g>
+  <!-- packets: some go through, some break apart on the way -->
+  <g><path fill="#12a066" d="M5 30h5v5H5z"/><path fill="#14b4d6" d="M54 23h4v4h-4z"/><path fill="#ff2f4b" d="M54 36h3v3h-3zM58 32h2v2h-2z"/></g>
+  </g>
+</svg>

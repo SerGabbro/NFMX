@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NFMX</title>
+<link rel="icon" type="image/svg+xml" href="/icon.svg?v=4">
+<link rel="icon" type="image/svg+xml" href="/icon.svg?v=4#dark" media="(prefers-color-scheme: dark)">
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<form id="login" hidden autocomplete="on">
+  <div class="brand"><img class="day" src="/icon.svg?v=4" alt="" width="28" height="28"><img class="night" src="/icon.svg?v=4#dark" alt="" width="28" height="28"> <span aria-hidden="true">NFM<b class="gx">X</b></span></div>
+  <h1>Sign in</h1>
+  <p class="soft">Use your account on this machine. Only administrators can enter.</p>
+  <label>User name <input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+  <label>Password <input id="lp" type="password" autocomplete="current-password" required></label>
+  <button class="primary">Sign in</button>
+  <p id="loginErr" class="err" role="alert"></p>
+</form>
+
+<div id="app" hidden>
+  <aside>
+    <a class="brand" href="#rules" aria-label="NFMX"><img class="day" src="/icon.svg?v=4" alt="" width="28" height="28"><img class="night" src="/icon.svg?v=4#dark" alt="" width="28" height="28"> <span aria-hidden="true">NFM<b class="gx">X</b></span></a>
+    <div class="machine"><span id="host"></span><p id="status" role="status"></p></div>
+    <nav id="nav" aria-label="Pages"></nav>
+    <div class="foot">
+      <div id="theme" class="seg" role="group" aria-label="Theme"></div>
+      <button id="outBtn" class="quiet" hidden>Sign out</button>
+    </div>
+  </aside>
+  <main>
+    <p id="notice" role="alert" hidden></p>
+    <div id="page"></div>
+  </main>
+</div>
+<footer id="bar" hidden></footer>
+<dialog id="dlg"></dialog>
+<dialog id="pwd"></dialog>
+
+<template id="help">
+  <section id="h-start"><h2>Getting started</h2>
+    <p>NFMX (Next Firewall Management eXplorer) decides which connections may reach this machine, cross it, or leave it. It is off until you turn it on.</p>
+    <ol>
+      <li>Open <a href="#settings">Settings</a>. Check the detected network, or import a configuration file.</li>
+      <li>In <a href="#rules">Rules</a>, add the ready-made rules if you want them: replies, local traffic, ping, IPv6 neighbours, DHCP. A new installation has only the two SSH rules.</li>
+      <li>Open <a href="#analysis">Analysis</a>. It suggests rules for the programs that are listening; add those that other devices need.</li>
+      <li>Press <b>Try</b> at the bottom. The rules become active straight away, for a few minutes.</li>
+      <li>Open a <b>new</b> SSH session and check your services from another device.</li>
+      <li>Press <b>Keep</b>. From now on the rules load at every boot. If you do nothing, the previous state comes back.</li>
+    </ol></section>
+  <section id="h-order"><h2>How a packet is decided</h2>
+    <p>Rules are read from top to bottom. The <b>first</b> rule that matches decides and the rest are ignored, so order matters. Watch rules are the exception: they log and go on.</p>
+    <ul>
+      <li><b>To this machine</b>: if no rule matches, the packet is dropped and logged.</li>
+      <li><b>Through it</b>: containers, virtual machines, VPNs, routing. If no rule matches, the packet is allowed.</li>
+      <li><b>From it</b>: connections this machine opens. If no rule matches, they are allowed.</li>
+    </ul>
+    <p>Only the first packet of a connection is compared with your rules. Replies and connections that are already open pass, so a new rule does not cut existing sessions. Containers on the same bridge usually talk to each other without passing through here.</p></section>
+  <section id="h-rule"><h2>Writing a rule</h2>
+    <dl>
+      <dt>Action</dt><dd><b>Allow</b> lets the connection in. <b>Drop</b> ignores it silently, so the sender waits. <b>Reject</b> answers “no” at once. <b>Watch</b> only logs it and lets the next rules decide.</dd>
+      <dt>IP version</dt><dd>Limit the rule to IPv4 or IPv6, or leave both.</dd>
+      <dt>Protocol and ports</dt><dd>For example <code>443</code>, <code>80, 443</code> or <code>8000-8010</code>. Empty means every port. For a redirected port, use the port after the redirection, which for a container is the port <b>inside</b> it.</dd>
+      <dt>From and To</dt><dd>Addresses (<code>192.0.2.10</code>), networks (<code>192.0.2.0/24</code>, <code>2001:db8::/32</code>) or zones. Empty means anyone. Domains are not accepted here: their addresses change, and whoever controls the DNS answer would control the rule.</dd>
+      <dt>Arrives on and Leaves through</dt><dd>A group of interfaces from <a href="#settings">Settings</a>.</dd>
+      <dt>Source ports</dt><dd>Normally empty. Only a few discovery protocols need it.</dd>
+      <dt>Only redirected ports</dt><dd>Matches traffic that was redirected (DNAT), as container runtimes do for published ports.</dd>
+      <dt>Log</dt><dd>Shows matching packets under <a href="#monitor">Monitor</a>.</dd>
+    </dl></section>
+  <section id="h-monitor"><h2>Monitoring and filters</h2>
+    <p><a href="#monitor">Monitor</a> lists packets caught by rules with Log, by Watch rules, and by the end of the “To this machine” line. Open a packet to read every detail, or turn on Group repeats to give the same packets one line with a count. Next to the ports of standard protocols you read their usual use; it is a hint, because any program can use any port. Apps and devices are not guessed: give them a tag.</p>
+    <p>The filter works like Wireshark: green when it is valid, red when it is not. Combine with <code>and</code>, <code>or</code>, <code>not</code> (or <code>&amp;&amp;</code>, <code>||</code>, <code>!</code>) and parentheses. Click a value to filter by it, Shift+click to exclude it. <b>Clear log</b> deletes every logged packet and asks for your password if you typed it more than five minutes ago.</p>
+    <dl>
+      <dt><code>ip.src == 192.0.2.7</code>, <code>ip.dst</code>, <code>ip.addr</code></dt><dd>Address, network, zone or domain. <code>ip.addr</code> is either side.</dd>
+      <dt><code>ip.host == printer</code>, <code>ip.src_host contains "tv"</code>, <code>ip.dst_host</code></dt><dd>The name of a device: one you gave in <a href="#settings-names">Settings, Names</a>, or one reverse DNS found. The first part is enough: <code>printer</code> finds <code>printer.home</code>.</dd>
+      <dt><code>tcp.dstport in {22, 80-90}</code>, <code>udp.srcport</code>, <code>port &gt;= 1024</code></dt><dd>Ports. <code>tcp.port</code>, <code>udp.port</code> and <code>port</code> are either side.</dd>
+      <dt><code>policy.drop</code>, <code>policy.accept</code>, <code>policy.reject</code>, <code>policy.watch</code></dt><dd>What happened.</dd>
+      <dt><code>tag == name</code>, <code>tag == none</code></dt><dd>The tag of the packet, or packets without one.</dd>
+      <dt><code>rule contains "dns"</code>, <code>if.in == eth0</code>, <code>chain == input</code>, <code>ip.version == 6</code>, <code>ip.proto == udp</code>, <code>age &lt; 15m</code></dt><dd>Rule, interface, direction, IP version, protocol, time.</dd>
+    </dl>
+    <p>The short words below still work, alone or mixed with these.</p>
+    <p>Words are combined with “and”, commas mean “or”, a leading <code>-</code> excludes. Click any value in the list to add it to the filter, and save the filters you use often.</p>
+    <dl>
+      <dt><code>192.0.2.10</code>, <code>10.0.0.0/8</code>, <code>lan</code></dt><dd>Address, network or zone, as source or target. Use <code>src:</code> or <code>dst:</code> for one side only.</dd>
+      <dt><code>example.com</code> or <code>host:example.com</code></dt><dd>The addresses the domain has <b>now</b>. Packets carry addresses, not names, so sites behind the same provider can share one, and older packets may have used another.</dd>
+      <dt><code>443</code>, <code>port:8000-8100</code>, <code>sport:53</code></dt><dd>Target port, range, source port.</dd>
+      <dt><code>udp</code>, <code>ipv6</code>, <code>dropped</code>, <code>action:watch</code></dt><dd>Protocol, IP version, what happened.</dd>
+      <dt><code>tag:name</code></dt><dd>Part of a tag’s name.</dd>
+      <dt><code>name:tv</code></dt><dd>Part of the name of a device, on either side.</dd>
+      <dt><code>rule:ssh</code>, <code>rule:"two words"</code></dt><dd>Part of a rule’s name.</dd>
+      <dt><code>in:eth0</code>, <code>out:br-*</code>, <code>chain:output</code></dt><dd>Interfaces and direction.</dd>
+      <dt><code>since:15m</code>, <code>until:2h</code></dt><dd>Time, with <code>s</code>, <code>m</code>, <code>h</code> or <code>d</code>.</dd>
+    </dl>
+    <p><b>Names</b>, beside the filter, shows the names of devices instead of their addresses. Then a click on a name filters by the name, which follows the device when its address changes; turn Names off to filter by address.</p>
+    <p>Example: <code>dst:lan udp -port:53 since:1h</code>. At most 60 packets per minute are kept for each rule, 50,000 in total, for 14 days, unless you change it in <a href="#settings-service">Settings</a>. A source address can be forged: treat a single packet as a hint, not as proof.</p></section>
+  <section id="h-tags"><h2>Tags</h2>
+    <p>A <b>tag</b> gives packets a name, such as “Cameras” or “Printer”, by looking at their ports, addresses or protocol. It never allows or blocks anything, so you do not need a rule just to recognise traffic that is dropped anyway: let it reach the end of the line and tag it. There are none at the start: you decide what deserves a name.</p>
+    <ul>
+      <li><b>Tags of a rule.</b> Open any rule in <a href="#rules">Rules</a>, also an old one or a ready-made one, and press <b>Add tag</b>. Such a tag divides only the packets of that rule: for example, under a rule that drops port 3333, one tag for <code>udp</code> and one for <code>tcp</code>, or one for each device with <code>ip.src == …</code>. The dialog suggests the protocols, ports and devices the rule caught in the last day. An empty filter takes every other packet of the rule. They change at once, without a trial.</li>
+      <li>A packet takes the <b>first</b> tag of its rule that matches. If none does, it takes the first general tag that matches, in the order of <a href="#settings-tags">Settings, Tags</a>. Put precise tags above broad ones: under a rule, with the arrows beside its tags.</li>
+      <li>One tag can belong to several rules: choose them in its dialog, under <b>Only in these rules</b>. The same name can be used under different rules.</li>
+      <li>The quickest way to make one: open a packet in <a href="#monitor">Monitor</a> and press <b>Tag packets like this</b>.</li>
+      <li>In Monitor choose <b>By tag</b>. Panels open one inside the other: tag, device, packets, details of a packet.</li>
+      <li>In <a href="#rules">Rules</a> every rule shows its own tags, then the tags of what it caught in the last 24 hours. Open the rule for its tags and the same panels: tag, device, packets. <b>Tag packets like this</b>, from a packet inside a rule, makes a tag of that rule.</li>
+      <li>Changing a tag changes old packets too. Domains and times cannot be used in a tag.</li>
+    </ul>
+    <p>Tags see the packet log, so only rules with Log, and only as many packets per minute as the log keeps. A noisy device can use up that pace: raise it in Settings, or drop its packets with a rule without Log.</p></section>
+  <section id="h-count"><h2>Counters</h2>
+    <p>The number beside a rule is counted by the kernel and includes packets that are not logged. It starts from zero when the rules are loaded, and when you press <b>Reset counters</b>. To reset one rule, open it and press <b>Reset this counter</b>. Resetting changes no rule and deletes no packet; it needs Linux 6.2 and nftables 1.0.7 or newer. The numbers on the tags come from the packet log instead: <b>Clear log</b> empties them.</p></section>
+  <section id="h-example"><h2>Example: drop IPv6 and see it happen</h2>
+    <ol>
+      <li>In <a href="#rules">Rules</a>, press <b>Add rule</b>.</li>
+      <li>Choose <b>Drop</b>, <b>IPv6 only</b>, <b>TCP</b>, a port such as <code>8080</code>, and leave <b>Log</b> on.</li>
+      <li>Add it, try it, and keep it.</li>
+      <li>From another device open that port on this machine’s IPv6 address. The request hangs, and within seconds <a href="#monitor">Monitor</a> shows the packet and the rule that dropped it.</li>
+    </ol></section>
+  <section id="h-setup"><h2>Settings and configuration files</h2>
+    <p><b>Network</b> and the log pace belong to the rules: they go to the draft and need a trial. <b>Tags</b> change at once. <b>Service and log</b> change at once and ask for your password if you typed it more than five minutes ago. <b>Appearance</b> stays in this browser.</p>
+    <p>A <b>zone</b> is a named group of addresses, and an <b>interface group</b> a named group of network interfaces. Change one and every rule that uses it follows. Two are required: the <code>admin</code> zone, who may use the admin ports, and the <code>uplink</code> group, the network card. At first start they are detected; nothing else is assumed about your machine.</p>
+    <p><b>Names</b> change at once. Reverse DNS asks the name of each address in the log; turn it off and only the names you give are shown. A name you give wins over the DNS. In Monitor, open a packet and press <b>Name a device</b> to give one quickly.</p>
+    <p><b>Export</b> saves rules, network, tags and names in one readable JSON file, without passwords or logs. <b>Import</b> checks a file and puts it in the draft, then shows what would change; it asks before replacing your tags and names. Files of the previous version are converted. Read a file before you try it if you did not write it.</p></section>
+  <section id="h-base"><h2>Ready-made rules</h2>
+    <p>Some rules nearly every machine needs come ready: replies to open connections, local traffic, broken packets, ping, IPv6 neighbours, multicast membership, DHCP, <b>Admin access</b> and <b>SSH rescue</b>. They are ordinary rules marked “ready-made”: move them, turn them off, log them, rename them or delete them. What they match is fixed. Press <b>i</b> beside any rule to see its code and what each word means.</p>
+    <p>A new installation starts with the two SSH rules only, and Rules offers to add the others. <b>Restore ready-made rules</b>, at the bottom of Rules, adds those that are missing where they usually stand and turns on those that are off. Analysis warns you before a trial if an important one is missing, or if nobody could enter over SSH.</p>
+    <p><b>Admin access</b> opens the admin ports to the admin zone of <a href="#settings">Settings</a>. <b>SSH rescue</b> keeps SSH open to private addresses (never from containers) even if the admin zone is wrong. If your rules cannot be loaded at boot, all the ready-made rules are loaded instead, all on.</p></section>
+  <section id="h-trial"><h2>Trials and going back</h2>
+    <p>Every change is a draft until you try it. During a trial the new rules are really active. Without confirmation the previous rules return, even if the service crashes or the machine restarts. <a href="#history">History</a> keeps the last 50 confirmed versions; loading one makes it the draft.</p>
+    <p>Starting a trial or turning the firewall off asks for your password if you typed it more than five minutes ago.</p></section>
+  <section id="h-test"><h2>Test a packet</h2>
+    <p>Describes one imaginary new connection and shows which rule decides and why the earlier ones did not match. It uses your draft and sends nothing on the network. It knows your rules, not those of other programs.</p></section>
+  <section id="h-analysis"><h2>Analysis</h2>
+    <p>Finds rules that can never match, rules that repeat others, rules open to any address, and open ports nobody listens on. It warns you if your own connection would be locked out. The table compares the programs listening right now with the rules. The internet columns assume the router lets the traffic in.</p></section>
+  <section id="h-other"><h2>nftables, iptables and other software</h2>
+    <p>NFMX uses <b>nftables</b>, in its own table <code>inet nfmx</code>, and never touches other tables. A packet passes only if <b>every</b> table allows it. The modern <code>iptables</code> command and most container runtimes store their rules in nftables too, so <a href="#all">All rules</a> shows them in the order packets meet them.</p>
+    <p>Some distributions ship an <code>nftables.service</code> whose configuration starts with <code>flush ruleset</code>, which deletes everyone’s rules. If another program removes the table, the service notices within about 15 seconds, loads it again and tells you.</p></section>
+  <section id="h-security"><h2>Security</h2>
+    <ul>
+      <li><b>No network port.</b> The page lives on a Unix socket that only administrators can open, normally through an SSH tunnel.</li>
+      <li><b>System accounts.</b> Sign-in uses PAM. Only members of the admin group may enter, never root. Five wrong passwords cause a pause that grows up to 15 minutes.</li>
+      <li><b>Separate processes.</b> The web process has no privileges and no network. Rules are changed only by the root service, which checks your session itself.</li>
+      <li><b>No free text in the firewall.</b> Every field is checked and rewritten from its parsed value, also in imported files. Rule names never reach nftables.</li>
+      <li><b>Sessions</b> live in this browser tab, end after 15 idle minutes (you can change it) or 8 hours, and use no cookies.</li>
+      <li><b>Everything is recorded</b> in <a href="#history">History</a> and in the system journal.</li>
+    </ul>
+    <p>The only requests sent outside are DNS lookups: for a domain you type in a filter, and, unless you turn it off in <a href="#settings-names">Settings, Names</a>, for the names of the addresses in the log.</p></section>
+  <section id="h-emergency"><h2>If something goes wrong</h2>
+    <p>From SSH, or with a keyboard and screen:</p>
+    <dl>
+      <dt><code>sudo nfmx-off</code></dt><dd>Turns the firewall off and leaves it off, also after a restart.</dd>
+      <dt><code>sudo systemctl status nfmx nfmx-web.socket</code></dt><dd>Shows whether the services are running.</dd>
+      <dt><code>sudo journalctl -u nfmx -n 50</code></dt><dd>Shows the last messages, sign-ins and changes.</dd>
+      <dt><code>sudo nft list table inet nfmx</code></dt><dd>Shows the active rules as the kernel sees them.</dd>
+    </dl>
+    <p>If damaged files are found at start, the backup copy is loaded; if that is damaged too, only the ready-made rules are loaded, admin access included.</p></section>
+  <section id="h-words"><h2>Words</h2>
+    <dl>
+      <dt>Chain</dt><dd>A list of rules attached to one point of the path a packet takes.</dd>
+      <dt>Uplink</dt><dd>The network card that connects this machine to the rest of the world.</dd>
+      <dt>Public IPv6</dt><dd>An address reachable from the whole internet, unlike <code>fe80::</code> and <code>fd00::</code>, which stay local.</dd>
+      <dt>Redirected port</dt><dd>A port sent on to another address, as container runtimes do for published ports.</dd>
+    </dl></section>
+</template>
+<script type="module" src="/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+{
+  "format": "nfmx",
+  "version": 1,
+  "interfaces": {
+    "uplink": [
+      "e*",
+      "w*"
+    ]
+  },
+  "admin_ports": [
+    "22"
+  ],
+  "zones": {
+    "admin": [
+      "0.0.0.0/0",
+      "::/0"
+    ]
+  },
+  "rules": [
+    {
+      "id": "web",
+      "name": "Web server",
+      "chain": "input",
+      "iif": "uplink",
+      "proto": "tcp",
+      "dports": [
+        "80",
+        "443"
+      ],
+      "action": "accept"
+    },
+    {
+      "id": "mailout",
+      "name": "No outgoing mail",
+      "chain": "output",
+      "proto": "tcp",
+      "dports": [
+        "25"
+      ],
+      "action": "reject",
+      "log": true
+    }
+  ]
+}
